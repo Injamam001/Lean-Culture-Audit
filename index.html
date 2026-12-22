@@ -597,8 +597,8 @@
       }
 
       /* Re-state the column meaning, since the table head is hidden */
-      .area-block:not(.section-summary) tbody td:nth-child(2)::before,
-      .area-block:not(.section-summary) tbody td.ref-cell::before {
+      .area-block:not(.section-summary):not(.maturity-block) tbody td:nth-child(2)::before,
+      .area-block:not(.section-summary):not(.maturity-block) tbody td.ref-cell::before {
         content: "Response (0 / 1)";
         display: block;
         font-size: 10px;
@@ -609,7 +609,7 @@
         margin-bottom: 4px;
       }
 
-      .area-block:not(.section-summary) tbody td.ref-cell::before {
+      .area-block:not(.section-summary):not(.maturity-block) tbody td.ref-cell::before {
         content: "Reference link";
       }
 
@@ -764,6 +764,282 @@
         font-size: 12px;
       }
     }
+
+    /* ==========================================================
+       MATURITY LEVEL ASSESSMENT
+       ========================================================== */
+    .maturity-block {
+      margin-top: 30px;
+    }
+
+    .maturity-body {
+      padding: 20px;
+      background: #fcfdfd;
+    }
+
+    .maturity-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .level-badge {
+      flex: 0 0 auto;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #95a5a6;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      transition: background-color 0.25s ease;
+    }
+
+    .level-info {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .level-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.25;
+    }
+
+    .level-desc {
+      font-size: 14px;
+      color: #4f646b;
+      margin-top: 3px;
+    }
+
+    .level-score {
+      font-size: 13px;
+      font-weight: 600;
+      color: #607d86;
+      margin-top: 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* five-step scale */
+    .maturity-scale {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .scale-seg {
+      flex: 1 1 0;
+      text-align: center;
+    }
+
+    .scale-seg .seg-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: #e6edf0;
+      transition: background-color 0.25s ease;
+    }
+
+    .scale-seg .seg-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9aa9b0;
+      margin-top: 5px;
+    }
+
+    .scale-seg .seg-range {
+      font-size: 10.5px;
+      color: #a9b8be;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scale-seg[data-level="1"] { --lvl: #c0392b; }
+    .scale-seg[data-level="2"] { --lvl: #e67e22; }
+    .scale-seg[data-level="3"] { --lvl: #d4ac0d; }
+    .scale-seg[data-level="4"] { --lvl: #2e86c1; }
+    .scale-seg[data-level="5"] { --lvl: #27ae60; }
+
+    .scale-seg.done .seg-bar {
+      background: var(--lvl);
+      opacity: 0.35;
+    }
+
+    .scale-seg.active .seg-bar {
+      background: var(--lvl);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+
+    .scale-seg.active .seg-label {
+      color: var(--lvl);
+    }
+
+    .scale-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #eef3f5;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .scale-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease, background-color 0.25s ease;
+    }
+
+    .scale-ends {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #a9b8be;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* reference table */
+    .maturity-table {
+      margin-top: 18px;
+    }
+
+    .maturity-table th:nth-child(1) { width: 14%; }
+    .maturity-table th:nth-child(2) { width: 30%; }
+    .maturity-table th:nth-child(3) { width: 56%; }
+
+    .maturity-table td:nth-child(1) {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #4f646b;
+    }
+
+    .maturity-table td:nth-child(2) {
+      font-weight: 600;
+    }
+
+    .maturity-table tr.current {
+      background: #eef6f8;
+    }
+
+    .maturity-table tr.current td {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .maturity-table tr.current td:first-child {
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    .maturity-note {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #607d86;
+    }
+
+    .maturity-note strong {
+      color: var(--primary);
+    }
+
+    @media screen and (max-width: 780px) {
+      .maturity-body {
+        padding: 16px 14px;
+      }
+
+      .maturity-hero {
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+
+      .level-badge {
+        width: 62px;
+        height: 62px;
+        font-size: 22px;
+      }
+
+      .level-name {
+        font-size: 17px;
+      }
+
+      .level-desc {
+        font-size: 13px;
+      }
+
+      /* mobile: reference table collapses into stacked level cards */
+      .maturity-table,
+      .maturity-table tbody,
+      .maturity-table tr,
+      .maturity-table td {
+        display: block;
+        width: 100% !important;
+      }
+
+      .maturity-table thead {
+        display: none;
+      }
+
+      .maturity-table tr {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .maturity-table tr:last-child {
+        border-bottom: none;
+      }
+
+      .maturity-table td {
+        padding: 0;
+        border: none;
+        font-size: 13px;
+      }
+
+      .maturity-table td:nth-child(1) {
+        display: inline-block;
+        width: auto !important;
+        font-size: 11.5px;
+        background: #eef3f5;
+        border-radius: 999px;
+        padding: 1px 9px;
+        margin-bottom: 5px;
+        color: #4f646b;
+      }
+
+      .maturity-table td:nth-child(2) {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .maturity-table td:nth-child(3) {
+        font-size: 12.5px;
+        color: #4f646b;
+        margin-top: 2px;
+        line-height: 1.5;
+      }
+
+      .maturity-table tr.current {
+        background: #eef6f8;
+        box-shadow: none;
+        border-left: 3px solid var(--primary);
+        padding-left: 9px;
+      }
+
+      .maturity-table tr.current td:first-child {
+        box-shadow: none;
+      }
+
+      .scale-seg .seg-label {
+        font-size: 10px;
+      }
+
+      .scale-seg .seg-range {
+        font-size: 9.5px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -776,7 +1052,7 @@
   <!-- Top Metrics Summary -->
   <div class="metrics-summary-bar">
     <div class="metric-item">
-      <div class="value" id="topTotalQuestions">35</div>
+      <div class="value" id="topTotalQuestions">30</div>
       <div class="label">Total Questions</div>
     </div>
     <div class="metric-item">
@@ -847,12 +1123,47 @@
     <!-- Bottom Score Summary -->
     <div class="score-summary">
       <div class="score-box">
-        <div class="num" id="totalScore">0 / 35</div>
+        <div class="num" id="totalScore">0 / 30</div>
         <div class="lbl">Total Score</div>
       </div>
       <div class="score-box">
-        <div class="num" id="answeredCount">0 / 35</div>
+        <div class="num" id="answeredCount">0 / 30</div>
         <div class="lbl">Questions Answered</div>
+      </div>
+    </div>
+
+    <!-- NEW: Maturity Level Result -->
+    <div class="area-block maturity-block">
+      <div class="area-header">
+        <span class="area-title">Maturity Level Assessment</span>
+        <span class="area-score s-empty" id="maturityChip">Not scored</span>
+      </div>
+      <div class="maturity-body">
+        <div class="maturity-hero">
+          <div class="level-badge" id="levelBadge">&ndash;</div>
+          <div class="level-info">
+            <div class="level-name" id="levelName">Not scored yet</div>
+            <div class="level-desc" id="levelDesc">Answer the audit questions to see the achieved maturity level.</div>
+            <div class="level-score" id="levelScore">Score 0 / 30</div>
+          </div>
+        </div>
+
+        <div class="maturity-scale" id="maturityScale"></div>
+        <div class="scale-track"><span class="scale-fill" id="scaleFill"></span></div>
+        <div class="scale-ends"><span>0</span><span>30</span></div>
+
+        <table class="maturity-table">
+          <thead>
+            <tr>
+              <th>Score</th>
+              <th>Maturity Level</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="maturityBody"></tbody>
+        </table>
+
+        <div class="maturity-note" id="maturityNote"></div>
       </div>
     </div>
 
@@ -1050,6 +1361,113 @@
 
     // NEW: refresh section chips + section-wise table
     renderSectionScores(score, answered);
+
+    // NEW: refresh maturity level result
+    renderMaturity(score, answered);
+  }
+
+  // NEW: maturity scale (score out of 30)
+  const MATURITY_LEVELS = [
+    { level: 1, name: 'Level 1 – Initial',     min: 0,  max: 6,  desc: 'Practices not established' },
+    { level: 2, name: 'Level 2 – Developing',  min: 7,  max: 12, desc: 'Practices partially implemented' },
+    { level: 3, name: 'Level 3 – Established', min: 13, max: 18, desc: 'Practices implemented with some consistency' },
+    { level: 4, name: 'Level 4 – Advanced',    min: 19, max: 24, desc: 'Practices consistently maintained' },
+    { level: 5, name: 'Level 5 – Excellent',   min: 25, max: 30, desc: 'Practices fully sustained with continuous improvement' }
+  ];
+
+  const MATURITY_COLORS = ['#c0392b', '#e67e22', '#d4ac0d', '#2e86c1', '#27ae60'];
+  const MATURITY_MAX = 30;
+
+  function maturityFor(score) {
+    return MATURITY_LEVELS.find((l) => score >= l.min && score <= l.max)
+        || MATURITY_LEVELS[MATURITY_LEVELS.length - 1];
+  }
+
+  function renderMaturity(score, answered) {
+    const scale = document.getElementById('maturityScale');
+    const tbody = document.getElementById('maturityBody');
+    if (!scale || !tbody) return;
+
+    // build the scale + reference table once
+    if (!scale.children.length) {
+      scale.innerHTML = MATURITY_LEVELS.map((l) => `
+        <div class="scale-seg" data-level="${l.level}">
+          <div class="seg-bar"></div>
+          <div class="seg-label">L${l.level}</div>
+          <div class="seg-range">${l.min}–${l.max}</div>
+        </div>`).join('');
+    }
+    if (!tbody.children.length) {
+      tbody.innerHTML = MATURITY_LEVELS.map((l) => `
+        <tr data-level="${l.level}">
+          <td>${l.min}–${l.max}</td>
+          <td>${l.name}</td>
+          <td>${l.desc}</td>
+        </tr>`).join('');
+    }
+
+    const started = answered > 0;
+    const level = maturityFor(score);
+    const color = MATURITY_COLORS[level.level - 1];
+
+    // highlight the achieved level
+    scale.querySelectorAll('.scale-seg').forEach((seg) => {
+      const n = Number(seg.dataset.level);
+      seg.classList.toggle('active', started && n === level.level);
+      seg.classList.toggle('done', started && n < level.level);
+    });
+
+    tbody.querySelectorAll('tr').forEach((tr) => {
+      tr.classList.toggle('current', started && Number(tr.dataset.level) === level.level);
+    });
+
+    const badge = document.getElementById('levelBadge');
+    const chip = document.getElementById('maturityChip');
+    const nameEl = document.getElementById('levelName');
+    const descEl = document.getElementById('levelDesc');
+    const scoreEl = document.getElementById('levelScore');
+    const fill = document.getElementById('scaleFill');
+    const note = document.getElementById('maturityNote');
+
+    if (!started) {
+      badge.textContent = '–';
+      badge.style.background = '#95a5a6';
+      chip.textContent = 'Not scored';
+      chip.className = 'area-score s-empty';
+      nameEl.textContent = 'Not scored yet';
+      descEl.textContent = 'Answer the audit questions to see the achieved maturity level.';
+      scoreEl.textContent = `Score 0 / ${totalQuestionsCount || MATURITY_MAX}`;
+      fill.style.width = '0%';
+      fill.style.background = '#005a70';
+      note.innerHTML = 'The maturity level is calculated from the total achieved score.';
+      return;
+    }
+
+    badge.textContent = level.level;
+    badge.style.background = color;
+    chip.textContent = `Level ${level.level}`;
+    chip.className = 'area-score';
+    chip.style.background = color;
+    chip.style.borderColor = color;
+    nameEl.textContent = level.name;
+    descEl.textContent = level.desc;
+    scoreEl.textContent = `Score ${score} / ${totalQuestionsCount} · range ${level.min}–${level.max}`;
+
+    fill.style.width = Math.min(100, Math.round((score / MATURITY_MAX) * 100)) + '%';
+    fill.style.background = color;
+
+    // next-step hint
+    if (level.level < MATURITY_LEVELS.length) {
+      const next = MATURITY_LEVELS[level.level];
+      const gap = next.min - score;
+      note.innerHTML = `<strong>${gap}</strong> more point${gap === 1 ? '' : 's'} needed to reach <strong>${next.name}</strong>.`;
+    } else {
+      note.innerHTML = '<strong>Highest maturity level achieved</strong> — practices fully sustained with continuous improvement.';
+    }
+
+    if (totalQuestionsCount && totalQuestionsCount !== MATURITY_MAX) {
+      note.innerHTML += ` <br><span style="color:#b03a2e">Note: the scale is defined for ${MATURITY_MAX} questions, but this audit has ${totalQuestionsCount}.</span>`;
+    }
   }
 
   // NEW: band helper — 80%+ green, 50-79% amber, below red
