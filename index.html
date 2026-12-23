@@ -1149,7 +1149,7 @@
     <div class="header-info">
       <div class="form-group">
         <label for="sbu">Strategic Business Unit (SBU)</label>
-        <input type="text" id="sbu" placeholder="e.g. ACCL" required>
+        <input type="text" id="sbu" placeholder="" required>
       </div>
       <div class="form-group">
         <label for="auditor">Auditor Name</label>
@@ -1410,8 +1410,15 @@
       }
     });
 
+    // NEW: restore any saved draft, then keep saving as the auditor works
+    restoreDraft();
+    const form = document.getElementById('auditForm');
+    form.addEventListener('input', () => { if (draftReady) saveDraft(); });
+    form.addEventListener('change', () => { if (draftReady) saveDraft(); });
+
     // Show correct totals immediately on load (no click needed)
     calculateScore();
+    draftReady = true;
   }
 
   function autoGrow(el) {
@@ -1422,6 +1429,91 @@
   // NEW: compact score formatting — keeps 0.5 halves, drops trailing .0
   function fmt(n) {
     return String(Math.round(n * 10) / 10);
+  }
+
+  // ==========================================================
+  // DRAFT AUTOSAVE (sessionStorage)
+  // Keeps the filled audit across page refreshes in this tab
+  // until Reset is pressed or the tab is closed.
+  // ==========================================================
+  const DRAFT_KEY = 'opexLeanCultureAuditDraft_v1';
+  let draftReady = false;
+
+  function saveDraft() {
+    try {
+      const draft = {
+        sbu: document.getElementById('sbu').value,
+        auditor: document.getElementById('auditor').value,
+        date: document.getElementById('date').value,
+        remarks: document.getElementById('remarks').value,
+        answers: {},
+        refs: {},
+        notes: {}
+      };
+      for (let i = 1; i <= totalQuestionsCount; i++) {
+        const sel = document.querySelector(`input[name="q_${i}"]:checked`);
+        if (sel) draft.answers[i] = sel.value;
+        const ref = document.querySelector(`textarea[name="ref_${i}"]`);
+        if (ref && ref.value) draft.refs[i] = ref.value;
+        const note = document.querySelector(`textarea[name="note_${i}"]`);
+        if (note && note.value) draft.notes[i] = note.value;
+      }
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      // drop any legacy browser-wide draft from the earlier version
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    } catch (e) { /* storage unavailable — ignore */ }
+  }
+
+  function loadDraft() {
+    try {
+      let raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) {
+        // one-time carry-over of a draft saved by the earlier localStorage version
+        const legacy = localStorage.getItem(DRAFT_KEY);
+        if (legacy) {
+          raw = legacy;
+          sessionStorage.setItem(DRAFT_KEY, legacy);
+          localStorage.removeItem(DRAFT_KEY);
+        }
+      }
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY);
+    } catch (e) {}
+  }
+
+  function restoreDraft() {
+    const draft = loadDraft();
+    if (!draft) return;
+
+    if (typeof draft.sbu === 'string') document.getElementById('sbu').value = draft.sbu;
+    if (typeof draft.auditor === 'string') document.getElementById('auditor').value = draft.auditor;
+    if (typeof draft.date === 'string' && draft.date) document.getElementById('date').value = draft.date;
+    if (typeof draft.remarks === 'string') document.getElementById('remarks').value = draft.remarks;
+
+    for (let i = 1; i <= totalQuestionsCount; i++) {
+      const ans = draft.answers ? draft.answers[i] : undefined;
+      if (ans !== undefined) {
+        const radio = document.querySelector(`input[name="q_${i}"][value="${ans}"]`);
+        if (radio) {
+          radio.checked = true;
+          selectedChoice[radio.name] = radio;
+        }
+      }
+
+      const ref = document.querySelector(`textarea[name="ref_${i}"]`);
+      const refVal = draft.refs ? draft.refs[i] : undefined;
+      if (ref && refVal) { ref.value = refVal; autoGrow(ref); }
+
+      const note = document.querySelector(`textarea[name="note_${i}"]`);
+      const noteVal = draft.notes ? draft.notes[i] : undefined;
+      if (note && noteVal) { note.value = noteVal; autoGrow(note); }
+    }
   }
 
   function calculateScore() {
@@ -1460,6 +1552,9 @@
 
     // NEW: refresh maturity level result
     renderMaturity(score, answered);
+
+    // NEW: persist the current draft on every scoring change
+    if (draftReady) saveDraft();
   }
 
   // NEW: maturity scale (score out of 30; whole-number bands — rounded score)
@@ -1629,14 +1724,21 @@
   }
 
   function resetAuditForm() {
+    draftReady = false;            // don't re-save while resetting
+    clearDraft();                  // remove saved draft
     document.getElementById('auditForm').reset();
+    document.getElementById('sbu').value = '';
+    document.getElementById('auditor').value = '';
     document.getElementById('date').valueAsDate = new Date();
     // collapse auto-grown reference / note boxes back to their default height
     document.querySelectorAll('.ref-input, .note-input').forEach((el) => { el.style.height = ''; });
     // NEW: forget tracked selections so the next click starts fresh
     Object.keys(selectedChoice).forEach((k) => delete selectedChoice[k]);
     calculateScore();
+    draftReady = true;
   }
+
+  // Keep the draft through printing — it only ends on Reset or tab close.
 
   // NEW: clicking the already-selected response deselects it
   // (1st click selects, 2nd click on the same response clears the answer)
