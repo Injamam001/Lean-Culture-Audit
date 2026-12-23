@@ -302,14 +302,16 @@
       height: 15px;
     }
 
-    /* Editable reference-link column (right side of every question) */
-    .ref-cell {
+    /* Editable reference-link + audit-note columns (right side of every question) */
+    .ref-cell,
+    .note-cell {
       vertical-align: middle;
       background: #fcfdfd;
       padding: 4px 8px;
     }
 
-    .ref-input {
+    .ref-input,
+    .note-input {
       width: 100%;
       min-height: 28px;
       padding: 3px 4px;
@@ -322,23 +324,30 @@
       border-radius: 0;
       background: transparent;
       resize: none;
-      overflow: auto;
+      overflow: hidden;
       overflow-wrap: anywhere;
       word-break: break-word;
     }
 
-    .ref-input:focus {
+    .note-input {
+      color: #4a5a63;
+    }
+
+    .ref-input:focus,
+    .note-input:focus {
       outline: none;
       border-bottom: 1px solid var(--primary);
       background: #ffffff;
     }
 
-    .ref-input::placeholder {
+    .ref-input::placeholder,
+    .note-input::placeholder {
       color: #a9b8be;
       font-style: italic;
     }
 
-    .ref-input:not(:placeholder-shown) {
+    .ref-input:not(:placeholder-shown),
+    .note-input:not(:placeholder-shown) {
       border-bottom-color: #7fb3c0;
     }
 
@@ -465,14 +474,20 @@
       .actions {
         display: none;
       }
-      .ref-cell {
+      .ref-cell,
+      .note-cell {
         background: none;
       }
-      .ref-input {
+      .ref-input,
+      .note-input {
         color: #000 !important;
         font-size: 10px;
       }
-      .ref-input::placeholder {
+      .note-input {
+        color: #000 !important;
+      }
+      .ref-input::placeholder,
+      .note-input::placeholder {
         color: transparent;
       }
       tr {
@@ -645,7 +660,8 @@
 
       /* Re-state the column meaning, since the table head is hidden */
       .area-block:not(.section-summary):not(.maturity-block) tbody td:nth-child(2)::before,
-      .area-block:not(.section-summary):not(.maturity-block) tbody td.ref-cell::before {
+      .area-block:not(.section-summary):not(.maturity-block) tbody td.ref-cell::before,
+      .area-block:not(.section-summary):not(.maturity-block) tbody td.note-cell::before {
         content: "Response (0 / 0.5 / 1)";
         display: block;
         font-size: 10px;
@@ -658,6 +674,10 @@
 
       .area-block:not(.section-summary):not(.maturity-block) tbody td.ref-cell::before {
         content: "Reference link";
+      }
+
+      .area-block:not(.section-summary):not(.maturity-block) tbody td.note-cell::before {
+        content: "Audit note";
       }
 
       .radio-group {
@@ -676,12 +696,18 @@
         height: 18px;
       }
 
-      .ref-cell {
+      .ref-cell,
+      .note-cell {
         padding: 0;
         background: transparent;
       }
 
-      .ref-input {
+      .note-cell {
+        margin-top: 8px;
+      }
+
+      .ref-input,
+      .note-input {
         min-height: 44px;
         padding: 9px 10px;
         font-size: 16px;
@@ -690,7 +716,8 @@
         background: #ffffff;
       }
 
-      .ref-input:focus {
+      .ref-input:focus,
+      .note-input:focus {
         border-style: solid;
         border-color: var(--primary);
       }
@@ -1326,9 +1353,10 @@
       table.innerHTML = `
         <thead>
           <tr>
-            <th style="width: 45%;">Audit Question</th>
-            <th style="width: 30%; text-align: center;">Response (0 / 0.5 / 1)</th>
-            <th style="width: 25%;">Reference Link</th>
+            <th style="width: 38%;">Audit Question</th>
+            <th style="width: 27%; text-align: center;">Response (0 / 0.5 / 1)</th>
+            <th style="width: 17.5%;">Reference Link</th>
+            <th style="width: 17.5%;">Audit Note</th>
           </tr>
         </thead>
         <tbody></tbody>
@@ -1357,7 +1385,11 @@
           </td>
           <td class="ref-cell">
             <textarea class="ref-input" name="ref_${qIndex}" rows="1"
-                      placeholder="Paste reference link&hellip;" autocomplete="off" spellcheck="false"></textarea>
+                      placeholder="Paste link&hellip;" autocomplete="off" spellcheck="false"></textarea>
+          </td>
+          <td class="note-cell">
+            <textarea class="note-input" name="note_${qIndex}" rows="1"
+                      placeholder="Audit note&hellip;" autocomplete="off" spellcheck="false"></textarea>
           </td>
         `;
         tbody.appendChild(row);
@@ -1371,9 +1403,11 @@
     document.getElementById('topTotalQuestions').innerText = totalQuestionsCount;
     document.getElementById('date').valueAsDate = new Date();
 
-    // Auto-grow the reference-link boxes as text is typed or pasted
+    // Auto-grow the reference-link + audit-note boxes as text is typed or pasted
     container.addEventListener('input', (e) => {
-      if (e.target.classList.contains('ref-input')) autoGrow(e.target);
+      if (e.target.classList.contains('ref-input') || e.target.classList.contains('note-input')) {
+        autoGrow(e.target);
+      }
     });
 
     // Show correct totals immediately on load (no click needed)
@@ -1472,7 +1506,6 @@
     }
 
     const started = answered > 0;
-    const roundedScore = Math.round(score);
     const level = maturityFor(score);
     const color = MATURITY_COLORS[level.level - 1];
 
@@ -1517,16 +1550,17 @@
     chip.style.borderColor = color;
     nameEl.textContent = level.name;
     descEl.textContent = level.desc;
-    scoreEl.textContent = `Score ${roundedScore} / ${totalQuestionsCount} · range ${level.min}–${level.max}`;
+    scoreEl.textContent = `Score ${fmt(score)} / ${totalQuestionsCount} · range ${level.min}–${level.max}`;
 
-    fill.style.width = Math.min(100, Math.round((roundedScore / MATURITY_MAX) * 100)) + '%';
+    // progress bar follows the real (possibly half-point) score
+    fill.style.width = Math.min(100, Math.round((score / MATURITY_MAX) * 100)) + '%';
     fill.style.background = color;
 
-    // next-step hint
+    // next-step hint (rounded level means the next band starts 0.5 below its min)
     if (level.level < MATURITY_LEVELS.length) {
       const next = MATURITY_LEVELS[level.level];
-      const gap = next.min - roundedScore;
-      note.innerHTML = `<strong>${gap}</strong> more point${gap === 1 ? '' : 's'} needed to reach <strong>${next.name}</strong>.`;
+      const gap = Math.round((next.min - 0.5 - score) * 10) / 10;
+      note.innerHTML = `<strong>${fmt(gap)}</strong> more point${gap === 1 ? '' : 's'} needed to reach <strong>${next.name}</strong>.`;
     } else {
       note.innerHTML = '<strong>Highest maturity level achieved</strong> — practices fully sustained with continuous improvement.';
     }
@@ -1597,6 +1631,8 @@
   function resetAuditForm() {
     document.getElementById('auditForm').reset();
     document.getElementById('date').valueAsDate = new Date();
+    // collapse auto-grown reference / note boxes back to their default height
+    document.querySelectorAll('.ref-input, .note-input').forEach((el) => { el.style.height = ''; });
     // NEW: forget tracked selections so the next click starts fresh
     Object.keys(selectedChoice).forEach((k) => delete selectedChoice[k]);
     calculateScore();
